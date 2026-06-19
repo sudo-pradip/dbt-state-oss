@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dbt-state-oss"
-version = "0.1.0"
+version = "0.1.1"
 description = "Self-hosted decision server for the dbt-state client, with pluggable state storage."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -38,6 +38,7 @@ Issues = "https://github.com/sudo-pradip/dbt-state-oss/issues"
 #   pip install dbt-state-oss[azure]
 azure = ["azure-identity", "azure-storage-blob"]
 s3 = ["boto3>=1.28"]
+gcs = ["google-cloud-storage"]
 # `dev` pulls the dbt client stack to run example_project end-to-end, plus the
 # test and packaging tooling.
 dev = ["dbt-core>=1.9,<2.0", "dbt-postgres>=1.9,<2.0", "dbt-state", "pytest", "build", "twine"]

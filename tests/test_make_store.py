@@ -15,6 +15,8 @@ _ENV_VARS = [
     "DBTSTATE_AZURE_ACCOUNT",
     "DBTSTATE_AZURE_CONTAINER",
     "DBTSTATE_AZURE_PREFIX",
+    "DBTSTATE_GCS_BUCKET",
+    "DBTSTATE_GCS_PREFIX",
 ]
 
 
@@ -63,6 +65,11 @@ def test_s3_requires_bucket():
 def test_azure_requires_account():
     with pytest.raises(ValueError, match="account"):
         make_store(store="azure")
+
+
+def test_gcs_requires_bucket():
+    with pytest.raises(ValueError, match="bucket"):
+        make_store(store="gcs")
 
 
 def test_unknown_store_is_rejected():

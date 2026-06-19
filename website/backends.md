@@ -10,11 +10,13 @@ back to its env var.
 | `local` | supported | `--dir` | `DBTSTATE_LOCAL_DIR` |
 | `s3` | supported | `--bucket`, `--prefix` | `DBTSTATE_S3_BUCKET`, `DBTSTATE_S3_PREFIX` |
 | `azure` | supported | `--account`, `--container`, `--prefix` | `DBTSTATE_AZURE_ACCOUNT`, `DBTSTATE_AZURE_CONTAINER`, `DBTSTATE_AZURE_PREFIX` |
+| `gcs` | supported | `--bucket`, `--prefix` | `DBTSTATE_GCS_BUCKET`, `DBTSTATE_GCS_PREFIX` |
 | `memory` | dev/test only | – | – |
 
 ```bash
 dbt-state-oss --store s3    --bucket my-bucket
 dbt-state-oss --store azure --account acct --container dbt-state
+dbt-state-oss --store gcs   --bucket my-bucket
 dbt-state-oss --store local --dir ./.state_data
 ```
 
@@ -41,8 +43,20 @@ az role assignment create --assignee-object-id <your-oid> --assignee-principal-t
   --scope /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/<acct>
 ```
 
+## GCS auth
+
+Application Default Credentials (gcloud ADC, `GOOGLE_APPLICATION_CREDENTIALS`,
+workload identity, or the metadata server). No keys are read from the repo. The
+identity needs read/write on the bucket; project comes from your standard Google
+Cloud configuration.
+
+```bash
+pip install "dbt-state-oss[gcs]"
+dbt-state-oss --store gcs --bucket <bucket>
+```
+
 ## Roadmap
 
-Not yet implemented: Google Cloud Storage (`gcs`), Snowflake stage files,
-Databricks Unity Catalog volumes, Fabric OneLake files. All backends implement
-the same small two-method interface, so these are additive.
+Not yet implemented: Snowflake stage files, Databricks Unity Catalog volumes,
+Fabric OneLake files. All backends implement the same small two-method interface,
+so these are additive.

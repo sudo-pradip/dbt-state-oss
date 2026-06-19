@@ -2,7 +2,7 @@
 
 A pluggable interface (get_records / add_record) over a small structured record
 per target table - not table data. Backends: InMemoryStore, LocalFileStore,
-AzureBlobStore, S3Store.
+AzureBlobStore, S3Store, GCSStore.
 """
 from __future__ import annotations
 
@@ -207,6 +207,51 @@ class S3Store:
         )
 
 
+class GCSStore:
+    """Persistent store on Google Cloud Storage.
+
+    GCS objects are immutable (no append), so this writes one object per record
+    at `<prefix><target-hash>/<record-hash>.json` - the same layout as S3Store.
+    add_record uploads an object and get_records lists+downloads the target's
+    prefix; no read-modify-write.
+
+    Credentials, project, and endpoint all come from google-cloud-storage's
+    standard configuration (Application Default Credentials); none are read from
+    this repo. The identity needs read/write on the bucket.
+    """
+
+    def __init__(self, bucket: str, prefix: str = "state/") -> None:
+        from google.cloud import storage
+
+        self._client = storage.Client()
+        self._bucket = bucket
+        self._prefix = prefix
+        try:
+            self._client.create_bucket(bucket)
+        except Exception:
+            pass  # already exists (or no create permission - reads/writes may still work)
+
+    @staticmethod
+    def _target_prefix(prefix: str, target_table: str) -> str:
+        key = hashlib.sha256(target_table.encode()).hexdigest()[:16]
+        return f"{prefix}{key}/"
+
+    def _record_key(self, record: ExecutionRecord) -> str:
+        digest = hashlib.sha256(record.to_json().encode()).hexdigest()[:16]
+        return f"{self._target_prefix(self._prefix, record.target_table)}{digest}.json"
+
+    def get_records(self, target_table: str) -> list[ExecutionRecord]:
+        prefix = self._target_prefix(self._prefix, target_table)
+        return [
+            ExecutionRecord.from_json(blob.download_as_text())
+            for blob in self._client.list_blobs(self._bucket, prefix=prefix)
+        ]
+
+    def add_record(self, record: ExecutionRecord) -> None:
+        blob = self._client.bucket(self._bucket).blob(self._record_key(record))
+        blob.upload_from_string(record.to_json(), content_type="application/json")
+
+
 def make_store(
     *,
     store: Optional[str] = None,
@@ -229,6 +274,9 @@ def make_store(
              --container   / DBTSTATE_AZURE_CONTAINER  (default dbt-state),
              --prefix      / DBTSTATE_AZURE_PREFIX     (default state/);
              auth via DefaultAzureCredential.
+    gcs:     --bucket     / DBTSTATE_GCS_BUCKET       (required),
+             --prefix     / DBTSTATE_GCS_PREFIX       (default state/);
+             auth/project/endpoint via google-cloud-storage's standard config.
     memory:  no config.
     """
     kind = (store or os.environ.get("STATE_STORE") or "local").lower()
@@ -253,4 +301,12 @@ def make_store(
             container=container or os.environ.get("DBTSTATE_AZURE_CONTAINER") or "dbt-state",
             prefix=prefix or os.environ.get("DBTSTATE_AZURE_PREFIX") or "state/",
         )
-    raise ValueError(f"unknown store {kind!r} (expected local|s3|azure|memory)")
+    if kind == "gcs":
+        gcs_bucket = bucket or os.environ.get("DBTSTATE_GCS_BUCKET")
+        if not gcs_bucket:
+            raise ValueError("store 'gcs' requires --bucket (or DBTSTATE_GCS_BUCKET)")
+        return GCSStore(
+            bucket=gcs_bucket,
+            prefix=prefix or os.environ.get("DBTSTATE_GCS_PREFIX") or "state/",
+        )
+    raise ValueError(f"unknown store {kind!r} (expected local|s3|azure|gcs|memory)")

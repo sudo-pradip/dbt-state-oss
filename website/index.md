@@ -26,7 +26,7 @@ pip install dbt-state-oss
 ```mermaid
 flowchart LR
     A["dbt run<br/>(dbt-state client)"] -- "gRPC: skip / execute / defer" --> B["dbt-state-oss<br/>decision server"]
-    B -- "run records" --> C[("your storage<br/>local · S3 · Azure")]
+    B -- "run records" --> C[("your storage<br/>local · S3 · Azure · GCS")]
 ```
 
 The official `dbt-state` client compiles your model SQL and asks a decision
@@ -42,7 +42,7 @@ backed by storage you own.
 | | hosted dbt State | dbt-state-oss |
 |---|---|---|
 | Decision server | dbt Labs, hosted (`api.state.dbt.com`) | **you self-host** (Apache-2.0) |
-| State storage | dbt Labs' cloud | **your own** — local, S3, or Azure Blob |
+| State storage | dbt Labs' cloud | **your own** — local, S3, Azure Blob, or GCS |
 | Account required | dbt platform / `app.state.dbt.com` | none for dev; **your own** OAuth/Entra ID for prod |
 | Cost | metered | free (you run the server) |
 | dbt client | the `dbt-state` client | the **same** `dbt-state` client, unchanged |

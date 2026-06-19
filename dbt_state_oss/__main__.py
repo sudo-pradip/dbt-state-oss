@@ -48,15 +48,15 @@ def serve(port: int, store) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="dbt-state-oss")
-    ap.add_argument("--store", choices=["local", "s3", "azure", "memory"],
+    ap.add_argument("--store", choices=["local", "s3", "azure", "gcs", "memory"],
                     help="state backend (env STATE_STORE; default local)")
     ap.add_argument("--port", type=int,
                     help="listen port (env DBTSTATE_PORT; default 50051)")
     ap.add_argument("--dir", help="[local] state directory (env DBTSTATE_LOCAL_DIR)")
-    ap.add_argument("--bucket", help="[s3] bucket (env DBTSTATE_S3_BUCKET)")
+    ap.add_argument("--bucket", help="[s3|gcs] bucket (env DBTSTATE_S3_BUCKET / DBTSTATE_GCS_BUCKET)")
     ap.add_argument("--account", help="[azure] storage account (env DBTSTATE_AZURE_ACCOUNT)")
     ap.add_argument("--container", help="[azure] container (env DBTSTATE_AZURE_CONTAINER)")
-    ap.add_argument("--prefix", help="[s3|azure] key prefix (env DBTSTATE_S3_PREFIX/DBTSTATE_AZURE_PREFIX)")
+    ap.add_argument("--prefix", help="[s3|azure|gcs] key prefix (env DBTSTATE_<BACKEND>_PREFIX)")
     args = ap.parse_args()
 
     port = args.port or int(os.environ.get("DBTSTATE_PORT") or 50051)

@@ -30,8 +30,8 @@ pip install dbt-state-oss
 
 | store | status |
 |---|---|
-| `local`, `s3`, `azure` | supported |
-| `gcs`, `Snowflake Stage(files)`, `Databricks Unity Catalog Volumes`, `Fabric OneLake Files` | roadmap |
+| `local`, `s3`, `azure`, `gcs` | supported |
+| `Snowflake Stage(files)`, `Databricks Unity Catalog Volumes`, `Fabric OneLake Files` | roadmap |
 
 **Warehouses**
 
@@ -147,17 +147,18 @@ the same two-method `StateStore` interface, so the roadmap entries are additive.
 | `local` | supported | `--dir` | `DBTSTATE_LOCAL_DIR` |
 | `s3` | supported | `--bucket`, `--prefix` | `DBTSTATE_S3_BUCKET`, `DBTSTATE_S3_PREFIX` |
 | `azure` | supported | `--account`, `--container`, `--prefix` | `DBTSTATE_AZURE_ACCOUNT`, `DBTSTATE_AZURE_CONTAINER`, `DBTSTATE_AZURE_PREFIX` |
+| `gcs` | supported | `--bucket`, `--prefix` | `DBTSTATE_GCS_BUCKET`, `DBTSTATE_GCS_PREFIX` |
 | `memory` | dev/test only | - | - |
 
 ```bash
 dbt-state-oss --store s3    --bucket my-bucket
 dbt-state-oss --store azure --account acct --container dbt-state
+dbt-state-oss --store gcs   --bucket my-bucket
 dbt-state-oss --store local --dir ./.state_data
 ```
 
 **Roadmap (not yet implemented):**
-- Google Cloud Storage (`gcs`)
-- Fabric OneLake files
+- Snowflake stage files, Databricks Unity Catalog volumes, Fabric OneLake files
 
 **Azure auth:** `DefaultAzureCredential` (`az login` locally, OIDC/workload-identity
 in CI, managed identity on Azure). The identity needs the **Storage Blob Data
@@ -174,7 +175,13 @@ identity needs read/write on the bucket; region comes from your standard AWS
 configuration. After `pip install "dbt-state-oss[s3]"`, start the server with
 `dbt-state-oss --store s3 --bucket <bucket>`.
 
-Next milestones: GCS / OneLake backends -> fabricspark adapter extension -> clone + prod auth.
+**GCS auth:** Application Default Credentials (gcloud ADC, `GOOGLE_APPLICATION_CREDENTIALS`,
+workload identity, or the metadata server). No keys are read from this repo. The
+identity needs read/write on the bucket; project comes from your standard Google
+Cloud configuration. After `pip install "dbt-state-oss[gcs]"`, start the server with
+`dbt-state-oss --store gcs --bucket <bucket>`.
+
+Next milestones: OneLake backend -> fabricspark adapter extension -> clone + prod auth.
 
 ## How it works
 

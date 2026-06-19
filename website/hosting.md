@@ -2,7 +2,7 @@
 
 `app.state.dbt.com` bundles two things: dbt Labs' cloud storage **and** a gRPC
 decision server running 24/7. **dbt-state-oss decouples them** — you bring your
-own storage (local / S3 / Azure) and you choose where the server runs.
+own storage (local / S3 / Azure / GCS) and you choose where the server runs.
 
 The server is a small gRPC service. It doesn't have to run 24/7, but **a process
 must be listening while dbt is talking to it** — dbt opens a gRPC channel and
